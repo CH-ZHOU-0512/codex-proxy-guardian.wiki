@@ -50,3 +50,7 @@ cd $env:LOCALAPPDATA\CodexProxyGuardian
 ```
 
 卸载器会核对安装标记、任务动作与快捷方式目标，只删除本项目拥有的资源。
+
+---
+
+[返回首页](Home) · 本文档已与正式版 **v1.0.0** 同步。
