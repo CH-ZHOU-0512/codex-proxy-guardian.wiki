@@ -11,6 +11,14 @@
 
 ## 安装
 
+### 推荐：一键安装
+
+从[最新正式版](https://github.com/CH-ZHOU-0512/codex-proxy-guardian/releases/latest)下载 `CodexProxyGuardian-Setup-版本号.exe`，双击后确认界面中的仓库地址为 `CH-ZHOU-0512/codex-proxy-guardian`，然后点击“立即安装”。安装到当前用户，无需管理员权限。
+
+项目目前没有商业代码签名证书，Windows SmartScreen 可能显示无法识别提示。只应从本仓库的正式 Release 下载；不确定来源或企业策略阻止未签名 EXE 时，使用下面的 ZIP 方式，不要关闭 Windows 安全功能。
+
+### 备用：ZIP 手动安装
+
 下载正式 Release ZIP 与对应 `.sha256`，解压后在普通权限 PowerShell 中执行：
 
 ```powershell
@@ -53,4 +61,4 @@ cd $env:LOCALAPPDATA\CodexProxyGuardian
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.0.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.1.0** 同步。

@@ -2,7 +2,13 @@
 
 ## 直接打开 Codex，工具会自动运行吗？
 
-会。只需运行一次安装脚本。Guardian 安装后立即启动，并在以后登录 Windows 时自动静默运行。默认自动模式会检查从原图标打开的 Codex，不要求先打开 PowerShell，也不要求每次点击 Managed Proxy 快捷方式。
+会。只需安装一次。Guardian 安装后立即启动，并在以后登录 Windows 时自动静默运行。默认自动模式会检查从原图标打开的 Codex，不要求先打开 PowerShell，也不要求每次点击 Managed Proxy 快捷方式。
+
+v1.1.0 起推荐直接双击 Release 中的 Setup EXE；安装完成后的日常使用方式不变。
+
+## 为什么 Windows 说安装器无法识别？
+
+项目目前没有商业代码签名证书，所以新的 EXE 可能触发 SmartScreen 信誉提示。这不应通过关闭安全功能解决：请只从 `CH-ZHOU-0512/codex-proxy-guardian` 的正式 Release 下载并核对 `.sha256`；无法确认来源时改用可直接审阅的 ZIP 与 `Install.ps1`。
 
 ## 这个工具等于代理软件吗？
 
@@ -26,4 +32,4 @@ Codex 桌面端和 Windows 的进程启动行为可能在后续更新中变化�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.0.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.1.0** 同步。

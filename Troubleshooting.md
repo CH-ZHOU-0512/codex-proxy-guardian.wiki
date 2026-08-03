@@ -39,4 +39,4 @@ Get-Content .\logs\update-*.jsonl -Tail 20
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.0.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.1.0** 同步。
