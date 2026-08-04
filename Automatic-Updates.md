@@ -21,6 +21,10 @@ Windows 会在安装前快照现有文件，失败时尝试恢复原版本并重
 
 ## 手动检查或安装
 
+### Windows 旧版始终说“没有更新”
+
+v1.0.0–v1.3.0 在 Windows PowerShell 5.1 下可能无法枚举 GitHub 返回的 Release 数组，从而误报 `update_not_available`。请从[最新正式版](https://github.com/CH-ZHOU-0512/codex-proxy-guardian/releases/latest)下载 v1.3.1 或更高版本的 Setup EXE 原位安装一次；之后每日自动检查即可恢复。现有配置会被保留。
+
 Windows：
 
 ```powershell
@@ -48,4 +52,4 @@ Windows 可打开 **Codex Proxy Guardian Settings**。macOS/Linux 可编辑各�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.3.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.3.1** 同步。

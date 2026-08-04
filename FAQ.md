@@ -21,7 +21,7 @@
 
 ## 支持纯 SOCKS 或 PAC/WPAD 吗？
 
-v1.3.0 起支持 SOCKS5/SOCKS5H，也会自动读取系统 PAC/WPAD，还可用 `ExplicitPAC` 手动指定 PAC URL。它不是只解析字符串：解析出的代理端点必须通过实际 HTTPS 请求验证后才会被采用。
+v1.3 起支持 SOCKS5/SOCKS5H，也会自动读取系统 PAC/WPAD，还可用 `ExplicitPAC` 手动指定 PAC URL。它不是只解析字符串：解析出的代理端点必须通过实际 HTTPS 请求验证后才会被采用。
 
 当前不支持 SOCKS4、带账号密码的代理 URL，以及只有 TUN 而没有可见代理端点的环境。如果 PAC 为不同必需目标返回了互不兼容的路线，Guardian 会安全地不接管。
 
@@ -47,4 +47,4 @@ Codex、ChatGPT 桌面应用、Windows、macOS 和 Linux 桌面环境都可能�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.3.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.3.1** 同步。
