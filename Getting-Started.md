@@ -1,47 +1,83 @@
 # 安装与日常使用
 
-## 适用环境
+## 先确认适用环境
 
-- Windows 11 当前用户桌面会话；
-- Microsoft Store / MSIX 版 Codex；
-- Windows PowerShell 5.1 或 PowerShell 7；
-- 本机已有可用的 HTTP/HTTPS 代理，例如 Clash、Mihomo、v2rayN、sing-box 等提供的 HTTP/混合端口。
+| 平台 | 支持范围 |
+| --- | --- |
+| Windows 11 | x64 / ARM64，Store / MSIX Codex 桌面端，PowerShell 5.1 或 7 |
+| macOS | Intel / Apple Silicon，ChatGPT / Codex 桌面应用 |
+| Linux | x64 / ARM64，官方 Codex CLI；GNOME 系统代理可自动读取，其他桌面可指定代理 |
 
-纯 SOCKS、只有 TUN 而没有 HTTP/混合端口、PAC/WPAD 等环境不一定能被明确验证。
+本机还需要已有可用的 HTTP、HTTPS 或混合代理端口，例如 Clash、Mihomo、v2rayN、sing-box 提供的监听。纯 SOCKS、只有 TUN 而没有 HTTP/混合端口、PAC/WPAD 等环境不一定能被明确验证。
 
-## 安装
+## Windows 安装
 
 ### 推荐：一键安装
 
-从[最新正式版](https://github.com/CH-ZHOU-0512/codex-proxy-guardian/releases/latest)下载 `CodexProxyGuardian-Setup-版本号.exe`，双击后确认界面中的仓库地址为 `CH-ZHOU-0512/codex-proxy-guardian`，然后点击“立即安装”。安装到当前用户，无需管理员权限。
+从[最新正式版](https://github.com/CH-ZHOU-0512/codex-proxy-guardian/releases/latest)下载 `CodexProxyGuardian-Setup-版本号.exe`，双击后确认界面中的仓库地址为 `CH-ZHOU-0512/codex-proxy-guardian`，再点击“立即安装”。它只安装到当前用户，无需管理员权限。
 
-项目目前没有商业代码签名证书，Windows SmartScreen 可能显示无法识别提示。只应从本仓库的正式 Release 下载；不确定来源或企业策略阻止未签名 EXE 时，使用下面的 ZIP 方式，不要关闭 Windows 安全功能。
+项目目前没有商业代码签名证书，Windows SmartScreen 可能显示无法识别提示。只应从本仓库正式 Release 下载并核对 `.sha256`；不确定来源或企业策略阻止未签名 EXE 时，使用下面的 ZIP 方式，不要关闭 Windows 安全功能。
 
 ### 备用：ZIP 手动安装
 
-下载正式 Release ZIP 与对应 `.sha256`，解压后在普通权限 PowerShell 中执行：
+下载 `CodexProxyGuardian-版本号.zip` 与对应 `.sha256`，解压后在普通权限 PowerShell 中执行：
 
 ```powershell
 Unblock-File .\Install.ps1
 .\Install.ps1
 ```
 
-默认安装到 `%LOCALAPPDATA%\CodexProxyGuardian`，并创建：
+默认安装到 `%LOCALAPPDATA%\CodexProxyGuardian`，创建登录自启、每日安全更新任务、设置入口和 **Codex (Managed Proxy)** 确定性快捷方式。
 
-- 登录后自动运行的 Guardian 计划任务；
-- 每日安全更新任务；
-- **Codex (Managed Proxy)** 快捷方式；
-- **Codex Proxy Guardian Settings** 设置入口。
+## macOS 安装
 
-安装器不会修改 Windows 系统代理、WinHTTP、DNS、路由或永久环境变量。
+在 Release 中按 CPU 下载：
 
-## 安装后是否还要手动操作
+- Apple Silicon：`CodexProxyGuardian-版本号-darwin-arm64.tar.gz`
+- Intel：`CodexProxyGuardian-版本号-darwin-amd64.tar.gz`
 
-不用。安装完成后 Guardian 会立即启动，以后登录 Windows 时自动静默运行。日常可以直接点击原来的 Codex 图标；默认自动模式会先观察真实代理流量，必要时才修复。
+解压并安装：
 
-**Codex (Managed Proxy)** 是希望立即、明确地带当前已验证代理启动 Codex 时使用的确定路径，并不是每天必须点击的入口。
+```sh
+tar -xzf CodexProxyGuardian-版本号-darwin-架构.tar.gz
+cd CodexProxyGuardian
+./install.sh
+codex-proxy-guardian status
+```
 
-## 查看状态
+安装器复制到 `~/.local/lib/codex-proxy-guardian`，创建当前用户 LaunchAgent 并立即静默启动。以后照常打开 ChatGPT/Codex。
+
+## Linux 安装
+
+在 Release 中按 CPU 下载 `linux-amd64` 或 `linux-arm64` 包，然后：
+
+```sh
+tar -xzf CodexProxyGuardian-版本号-linux-架构.tar.gz
+cd CodexProxyGuardian
+./install.sh
+codex-proxy-guardian status
+codex-guard
+```
+
+安装器优先创建 systemd 用户服务，不可用时回退到 XDG Autostart，不使用 `sudo`。日常请用 `codex-guard` 代替 `codex`；例如：
+
+```sh
+codex-guard resume --last
+```
+
+它会把当前已验证代理注入新启动的官方 Codex CLI，保留 TTY 和全部参数。直接运行普通 `codex` 仍取决于当前 shell 自己的代理环境；后台程序无法在事后改写另一个已启动终端的环境。
+
+如果命令找不到，请把 `~/.local/bin` 加入当前 shell 的 `PATH`，或直接运行 `~/.local/lib/codex-proxy-guardian/codex-proxy-guardian`。
+
+## 安装后还要做什么
+
+- **Windows/macOS：**不需要先开终端或守护程序，照常打开桌面应用。
+- **Linux：**守护服务会自动运行，但启动 Codex CLI 时要用 `codex-guard`。
+- **所有平台：**Guardian 不会修改系统代理、DNS、路由、防火墙或永久环境变量。
+
+## 查看状态与诊断
+
+Windows：
 
 ```powershell
 cd $env:LOCALAPPDATA\CodexProxyGuardian
@@ -49,16 +85,31 @@ cd $env:LOCALAPPDATA\CodexProxyGuardian
 .\Doctor.ps1 -Online
 ```
 
-状态中的 `Ready`、`ActiveProxyValid = True` 和 `TrafficObserved` 是最强的有效性证据组合。
+macOS/Linux：
+
+```sh
+codex-proxy-guardian status
+codex-proxy-guardian status --json
+codex-proxy-guardian doctor
+```
 
 ## 卸载
+
+Windows 在安装目录运行：
 
 ```powershell
 .\Uninstall.ps1
 ```
 
-卸载器会核对安装标记、任务动作与快捷方式目标，只删除本项目拥有的资源。
+macOS/Linux 在解压目录运行（目录已删除时可重新下载同平台包）：
+
+```sh
+./uninstall.sh          # 保留配置和日志
+./uninstall.sh --purge  # 同时删除本项目的本地数据
+```
+
+卸载脚本只删除本项目拥有且经过核对的当前用户资源。
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.1.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.2.0** 同步。

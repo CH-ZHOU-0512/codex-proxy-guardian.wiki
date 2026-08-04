@@ -1,34 +1,51 @@
 # 安全自动更新
 
-正式版新安装默认开启每日更新检查，并只跟随 `Stable` 通道。愿意提前测试 Alpha/Beta 的用户可以在设置窗口主动选择 `Prerelease`。
+正式版新安装默认开启每日更新检查，并只跟随 `Stable` 通道。愿意提前测试 Alpha/Beta 的用户才需要主动改为 `Prerelease`。
 
-一键 EXE 主要用于首次安装和手动升级；已经安装 Guardian 的电脑仍通过经过多重校验的 Release ZIP 自动更新，不需要反复下载 EXE。
+## 各平台下载什么
+
+- Windows 已安装版本使用对应 Release ZIP 更新，不需要反复下载 Setup EXE。
+- macOS/Linux 只接受与当前操作系统和 CPU 架构精确匹配的 `.tar.gz`。
 
 ## 更新器检查什么
 
-更新器只读取固定仓库 `CH-ZHOU-0512/codex-proxy-guardian` 的 GitHub Release，并要求以下信息一致：
+更新器固定读取 `CH-ZHOU-0512/codex-proxy-guardian` 的 GitHub Release，并要求：
 
 - 通道允许目标版本，且语义版本高于当前版本；
-- Release 标签、ZIP 文件名和包内 `VERSION` 一致；
-- ZIP 的 SHA-256 与 Release 附带的 `.sha256` 一致；
-- GitHub 提供资产摘要时，该摘要也必须一致；
-- ZIP 不包含越界路径，文件数量和展开大小不超过安全限制。
+- Release 标签、资产名称和包内 `VERSION` 一致；
+- 下载内容与 Release 附带的 `.sha256` 一致；
+- GitHub 提供资产摘要时，摘要也必须一致；
+- 压缩包没有路径穿越、异常文件类型或超出数量与大小限制的内容。
 
-安装前会快照当前文件。安装中断时会尝试恢复原版本并重新启动原 Guardian。更新失败不会修改 Windows 网络配置，结果记录在 `logs\update-*.jsonl`。
+Windows 会在安装前快照现有文件，失败时尝试恢复原版本并重启原 Guardian。macOS/Linux 通过安全解包后原子替换二进制并执行新版；更新失败会继续使用当前版本或保留 `.previous` 回退副本。任何平台的更新器都不会修改系统网络配置。
 
-## 手动检查
+## 手动检查或安装
+
+Windows：
 
 ```powershell
 .\Control.ps1 -Action CheckUpdate
 .\Control.ps1 -Action Update
 ```
 
+macOS/Linux：
+
+```sh
+codex-proxy-guardian update
+codex-proxy-guardian update --install
+```
+
 ## 关闭或切换通道
 
-打开 **Codex Proxy Guardian Settings**，可关闭自动更新，或在稳定与预发布通道之间切换。升级会保留已有模式、通道、自定义任务名称和快捷方式设置。
+Windows 可打开 **Codex Proxy Guardian Settings**。macOS/Linux 可编辑各自的 `config.json` 中的 `AutomaticUpdates` 与 `UpdateChannel`：
 
-`.sha256` 与 Release 来自同一 GitHub 仓库，因此主要用于发现下载损坏和资产不一致；GitHub 账号与仓库本身仍是信任边界。
+- macOS：`~/Library/Application Support/CodexProxyGuardian/config.json`
+- Linux：`${XDG_CONFIG_HOME:-~/.config}/codex-proxy-guardian/config.json`
+
+`UpdateChannel` 只接受 `Stable` 或 `Prerelease`。普通用户保持默认 Stable 即可。
+
+`.sha256` 与程序包来自同一 GitHub Release，因此主要用于发现下载损坏和资产不一致；GitHub 账号与仓库本身仍是信任边界。
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.1.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.2.0** 同步。

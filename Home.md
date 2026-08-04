@@ -1,17 +1,27 @@
 # Codex Proxy Guardian
 
-Codex Proxy Guardian 是一个面向 Windows 11 Codex 桌面端的代理守护工具。它主要解决这个常见问题：**Codex 每次都要重连好几次，才开始正常思考或继续任务。**
+Codex Proxy Guardian 是一个跨平台的 Codex 代理守护工具，主要解决这个常见问题：**Codex 每次都要重连好几次，才开始正常思考或继续任务。**
 
-当前正式版本：**v1.1.0**。新安装默认使用自动模式、开启每日更新检查，并只跟随 Stable Release。
+当前正式版本：**v1.2.0**。新安装默认使用自动模式、开启每日更新检查，并只跟随 Stable Release。
 
-很多代理软件会在本机提供 `127.0.0.1:端口`。浏览器能联网，不代表已经运行的 Codex 一定拿到了同一个代理；代理软件重启、切换配置或更新后，端口还可能变化。Guardian 会持续发现并验证当前代理，只在证据表明 Codex 没有正确使用它时进行受控修复。
+很多代理软件会在本机提供 `127.0.0.1:端口`。浏览器能联网，不代表 Codex 已经拿到了同一个代理；代理软件重启、切换配置或更新后，端口还可能变化。Guardian 会持续发现并实际验证当前代理，再按平台采用安全的处理方式。
+
+## 支持哪些平台
+
+| 平台 | 面向的 Codex | 安装后怎么用 |
+| --- | --- | --- |
+| Windows 11 x64 / ARM64 | Store / MSIX 桌面端 | 继续点击原来的 Codex 图标 |
+| macOS Intel / Apple Silicon | ChatGPT / Codex 桌面应用 | 继续正常打开桌面应用 |
+| Linux x64 / ARM64 | 官方 Codex CLI | 用 `codex-guard` 代替 `codex` 启动 |
+
+Windows 和 macOS 可以在防抖、冷却与熔断保护下受控修复桌面应用。Linux 当前没有官方 Codex 桌面应用，因此 Guardian 不会结束或重启交互式终端；`codex-guard` 会把已经验证的代理注入新启动的官方 Codex CLI，并保留终端与全部参数。
 
 ## 普通用户怎么用
 
-1. 从[最新正式版](https://github.com/CH-ZHOU-0512/codex-proxy-guardian/releases/latest)下载名称以 `CodexProxyGuardian-Setup-` 开头的 EXE。
-2. 双击并点击“立即安装”；无需管理员权限，也不用先打开 PowerShell。
-3. 以后照常打开 Codex。Guardian 会登录后自动静默运行，不需要每次手动启动。
-4. 需要切换策略时，从开始菜单打开 **Codex Proxy Guardian Settings**。
+1. 打开[最新正式版](https://github.com/CH-ZHOU-0512/codex-proxy-guardian/releases/latest)，下载与系统和 CPU 对应的安装包。
+2. Windows 双击 Setup EXE；macOS/Linux 解压后以普通用户运行 `./install.sh`，不要使用管理员权限或 `sudo`。
+3. Windows/macOS 以后照常打开桌面应用；Linux 使用 `codex-guard`。
+4. Guardian 会随当前用户登录静默启动，不需要每次手动运行守护程序。
 
 新用户建议继续阅读：
 
@@ -21,8 +31,8 @@ Codex Proxy Guardian 是一个面向 Windows 11 Codex 桌面端的代理守护�
 - [故障排查](Troubleshooting)
 - [常见问题](FAQ)
 
-> 本项目不是代理软件，不提供代理节点；电脑上必须已经有可用的 HTTP/HTTPS 代理。本项目是独立社区工具，不隶属于 OpenAI。
+> 本项目不是代理软件，不提供代理节点；电脑上必须已经有可用的 HTTP、HTTPS 或混合代理端口。本项目是独立社区工具，不隶属于 OpenAI，也不会修改系统网络配置。
 
 ---
 
-本文档已与正式版 **v1.1.0** 同步。
+本文档已与正式版 **v1.2.0** 同步。

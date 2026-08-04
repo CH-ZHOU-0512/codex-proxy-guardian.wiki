@@ -1,20 +1,52 @@
 # 故障排查
 
-## Codex 仍然需要多次重连
+## 先看状态与脱敏诊断
 
-1. 确认代理软件已经运行，并开启 HTTP 或混合端口；
-2. 运行 `Status.ps1`，查看 `ActiveProxyValid` 和 `EffectivenessEvidence`；
-3. 普通启动仍不稳定时，先用 **Codex (Managed Proxy)** 验证确定性启动；
-4. 再尝试从设置窗口将模式切换为严格；
-5. 运行 `Doctor.ps1 -Online` 获取脱敏诊断。
+Windows：
 
-## Codex 反复重启
+```powershell
+cd $env:LOCALAPPDATA\CodexProxyGuardian
+.\Status.ps1
+.\Doctor.ps1 -Online
+```
 
-立即切回自动模式。达到次数限制后熔断器会阻止继续重启。检查最近 Guardian 日志中的代理候选变化和重启原因，不要手动关闭熔断保护后反复尝试。
+macOS/Linux：
+
+```sh
+codex-proxy-guardian status
+codex-proxy-guardian doctor
+```
+
+如果 POSIX 命令不存在，把 `~/.local/bin` 加入当前 shell 的 `PATH`，或直接运行 `~/.local/lib/codex-proxy-guardian/codex-proxy-guardian`。
+
+## Windows/macOS 仍然需要多次重连
+
+1. 确认代理软件已经运行，并开放 HTTP 或混合端口；
+2. 检查状态中的有效代理与效果证据；
+3. Windows 可先用 **Codex (Managed Proxy)** 验证确定性启动；
+4. 默认自动模式仍不稳定时，再尝试严格模式；
+5. 提交 Issue 时附上 `Doctor` 的脱敏输出。
+
+## Windows/macOS 桌面应用反复重启
+
+立即切回自动模式。达到次数限制后熔断器会阻止继续重启。检查最近日志中的代理候选变化和修复原因，不要关闭熔断后反复尝试。
+
+## Linux 普通 `codex` 没有使用新代理
+
+这是预期的平台边界。后台程序不能安全改写已经启动的终端环境。请运行：
+
+```sh
+codex-guard
+codex-guard resume --last
+```
+
+`codex-guard` 会注入 Guardian 当前已验证的代理并透传全部参数。Guardian 不会结束或重启交互式 CLI 会话。
 
 ## Guardian 找不到代理
 
-Guardian 只接受带明确端口的 HTTP/HTTPS 代理。纯 SOCKS、PAC/WPAD 或只有 TUN 的透明代理可能无法被明确发现与验证。可以在 `config.json` 设置：
+Guardian 需要带明确端口的 HTTP、HTTPS 或混合代理。纯 SOCKS、PAC/WPAD 或只有 TUN 的透明代理可能无法被明确发现与验证。
+
+Windows 在安装目录的 `config.json` 设置：
 
 ```json
 {
@@ -22,21 +54,36 @@ Guardian 只接受带明确端口的 HTTP/HTTPS 代理。纯 SOCKS、PAC/WPAD �
 }
 ```
 
-然后执行 `Control.ps1 -Action Restart`。
+macOS 配置位于 `~/Library/Application Support/CodexProxyGuardian/config.json`；Linux 位于 `${XDG_CONFIG_HOME:-~/.config}/codex-proxy-guardian/config.json`，使用同一字段。请把端口换成代理程序实际开放的 HTTP/混合端口。
+
+## macOS 找不到桌面应用
+
+确认 ChatGPT/Codex 位于 `/Applications` 或 `~/Applications`。状态显示 `CodexApplicationUnavailable` 时，可在配置中的 `MacApplicationPaths` 增加准确路径。Guardian 不会用模糊进程名去终止未知应用。
+
+## 后台服务没有运行
+
+- **Windows：**在设置窗口查看安装状态，或重新运行安装器修复当前用户计划任务。
+- **macOS：**运行 `launchctl print gui/$(id -u)/io.github.ch-zhou-0512.codex-proxy-guardian`；重新执行 `./install.sh` 可修复 LaunchAgent。
+- **Linux systemd：**运行 `systemctl --user status codex-proxy-guardian.service`；没有用户 systemd 时检查 `~/.config/autostart/codex-proxy-guardian.desktop`。
 
 ## 自动更新失败
 
-查看：
+先手动检查：
 
 ```powershell
-Get-Content .\logs\update-*.jsonl -Tail 20
 .\Control.ps1 -Action CheckUpdate
 ```
 
-当前版本会在校验或安装失败时保留或回滚，不会为了更新而修改系统代理。
+或：
 
-提交 Issue 时请附上脱敏的 Doctor JSON，不要直接上传包含私人路径或日志正文的文件。
+```sh
+codex-proxy-guardian update
+```
+
+Windows 更新日志位于安装目录 `logs\update-*.jsonl`。macOS 日志位于 `~/Library/Application Support/CodexProxyGuardian/logs`；Linux 日志位于 `${XDG_STATE_HOME:-~/.local/state}/codex-proxy-guardian/logs`。更新校验或安装失败时会保留当前版本或回滚，不会修改系统代理。
+
+提交 Issue 时请附上脱敏 Doctor JSON，不要直接上传可能含私人路径的完整日志。
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.1.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.2.0** 同步。
