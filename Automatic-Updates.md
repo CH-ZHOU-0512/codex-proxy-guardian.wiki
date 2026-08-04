@@ -52,4 +52,4 @@ Windows 可打开 **Codex Proxy Guardian Settings**。macOS/Linux 可编辑各�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.4.1** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.4.3** 同步。
