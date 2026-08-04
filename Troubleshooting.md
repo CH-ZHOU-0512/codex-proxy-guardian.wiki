@@ -29,9 +29,9 @@ codex-proxy-guardian doctor
 
 ### Guardian 没有重启，但 Codex 仍显示“正在重新连接”
 
-先对照发生时间查看 Guardian 日志。如果同一时间没有 `codex_restart` 或 `proxy_changed`，而 Codex 日志出现 TLS EOF、WebSocket reset、Windows `10054` 或请求超时，那么被中断的是代理上游的流式连接，不是 Guardian 关闭了应用。
+先对照发生时间查看 Guardian 日志。存在 `codex_restart` 或 `proxy_changed`，才有 Guardian 生命周期动作的证据。如果同一时间没有这两个事件，而代理或 Codex 日志出现 TLS EOF、WebSocket reset、Windows `10054` 或请求超时，那么被中断的通常是代理上游的流式连接，不是 Guardian 关闭了应用。
 
-v1.4.4 起，Windows 状态和 Doctor 会显示 `ProxyCriticalTargetsPassed` 与 `ProxyCriticalFailures`，并要求 `chatgpt.com` 关键入口必须通过。Guardian 可以尝试其他已发现的地址或协议，但不会擅自切换代理软件中的服务商节点。若代理软件日志出现上游 `i/o timeout`，请在代理软件里选择更稳定的节点。
+v1.4.5 起，Windows 设置页会直接显示归因说明；状态与 Doctor 会列出重连含义、应核对的事件、常见上游信号以及“Guardian 不管理服务商节点”的边界。`ProxyCriticalTargetsPassed` 与 `ProxyCriticalFailures` 仍用于判断 `chatgpt.com` 等关键入口能否通过。Guardian 可以尝试其他已发现的地址或协议，但不会擅自切换代理软件中的服务商节点。若代理软件日志出现上游 `i/o timeout`，请在代理软件里选择更稳定的节点。
 
 ## Windows/macOS 桌面应用反复重启
 
@@ -106,4 +106,4 @@ Windows v1.4.4 起，如果“立即检查更新”显示“本次尚未完成�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.4.4** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.4.5** 同步。

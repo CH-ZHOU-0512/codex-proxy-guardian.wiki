@@ -37,9 +37,9 @@ v1.4.4 起，Windows 还要求 `chatgpt.com` 关键入口必须通过；API 与�
 
 ## Guardian 没有重启，为什么 Codex 仍会显示“正在重新连接”？
 
-“正在重新连接”表示 Codex 的流式连接断开后正在重试，不等于 Guardian 重启了 Codex。若 Guardian 日志在同一时间没有 `codex_restart` 或 `proxy_changed`，常见原因是当前代理服务商节点出现 TLS EOF、WebSocket reset、`10054` 或超时。
+“正在重新连接”表示 Codex 的流式连接断开后正在重试，不等于 Guardian 重启了 Codex。请先对照同一时间的 Guardian 日志：存在 `codex_restart` 或 `proxy_changed`，才有 Guardian 生命周期动作的证据；若两者都没有，常见原因是当前代理服务商节点出现 TLS EOF、WebSocket reset、Windows `10054` 或请求超时。
 
-Guardian 可以判断关键入口是否可用并尝试其他已发现候选，但它不是代理软件，不能在不改变用户网络选择的前提下修复服务商节点自身的丢包。遇到代理软件日志中的上游 `i/o timeout`，请手动换一个稳定节点。
+v1.4.5 起，Windows 设置页会直接显示这段边界说明，`Status.ps1` 与 `Doctor.ps1` 也会输出重连含义、应核对的事件和常见上游信号。Guardian 可以判断关键入口是否可用并尝试其他已发现候选，但它不是代理软件，不能在不改变用户网络选择的前提下修复服务商节点自身的丢包。遇到代理软件日志中的上游 `i/o timeout`，请手动换一个稳定节点。
 
 ## 会修改系统代理吗？
 
@@ -65,4 +65,4 @@ Codex、ChatGPT 桌面应用、Windows、macOS 和 Linux 桌面环境都可能�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.4.4** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.4.5** 同步。
