@@ -27,6 +27,12 @@ codex-proxy-guardian doctor
 4. 默认自动模式仍不稳定时，再尝试严格模式；
 5. 提交 Issue 时附上 `Doctor` 的脱敏输出。
 
+### Guardian 没有重启，但 Codex 仍显示“正在重新连接”
+
+先对照发生时间查看 Guardian 日志。如果同一时间没有 `codex_restart` 或 `proxy_changed`，而 Codex 日志出现 TLS EOF、WebSocket reset、Windows `10054` 或请求超时，那么被中断的是代理上游的流式连接，不是 Guardian 关闭了应用。
+
+v1.4.4 起，Windows 状态和 Doctor 会显示 `ProxyCriticalTargetsPassed` 与 `ProxyCriticalFailures`，并要求 `chatgpt.com` 关键入口必须通过。Guardian 可以尝试其他已发现的地址或协议，但不会擅自切换代理软件中的服务商节点。若代理软件日志出现上游 `i/o timeout`，请在代理软件里选择更稳定的节点。
+
 ## Windows/macOS 桌面应用反复重启
 
 Windows 请先确认已经升级到 **v1.4.3 或更高版本**。v1.4.2 对混合端口的修复不完整，已标记为被取代的预发布版，请勿继续使用。v1.4.3 会把同一主机和端口的 HTTP/SOCKS 识别变化视为同一个端点，并在所有可能关闭现有 Codex 的 Guardian 路径上要求前台确认。
@@ -94,8 +100,10 @@ codex-proxy-guardian update
 
 Windows 更新日志位于安装目录 `logs\update-*.jsonl`。macOS 日志位于 `~/Library/Application Support/CodexProxyGuardian/logs`；Linux 日志位于 `${XDG_STATE_HOME:-~/.local/state}/codex-proxy-guardian/logs`。更新校验或安装失败时会保留当前版本或回滚，不会修改系统代理。
 
+Windows v1.4.4 起，如果“立即检查更新”显示“本次尚未完成检查”，表示另一个更新任务正在占用更新器，并不代表已经是最新版。稍后重试即可；正常结果会同时列出本机版本、远端版本、通道和检查时间。
+
 提交 Issue 时请附上脱敏 Doctor JSON，不要直接上传可能含私人路径的完整日志。
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.4.3** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.4.4** 同步。

@@ -32,6 +32,8 @@ Windows：
 .\Control.ps1 -Action Update
 ```
 
+Windows v1.4.4 起，设置窗口的“立即检查更新”会显示本机版本、远端版本、当前选择的 Stable/Prerelease 通道、检查时间和 GitHub Releases 来源。界面刚切换通道时可以直接检查，不必先点“应用”。如果另一个更新任务正在运行，界面会明确说“本次尚未完成检查”，不会把未执行的检查误报成“已经是最新版”。
+
 macOS/Linux：
 
 ```sh
@@ -52,4 +54,4 @@ Windows 可打开 **Codex Proxy Guardian Settings**。macOS/Linux 可编辑各�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.4.3** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.4.4** 同步。
