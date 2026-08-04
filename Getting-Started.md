@@ -24,7 +24,7 @@ Guardian 会按实际 Codex 目标解析 PAC，再用解析出的端点发起真
 
 ### 推荐：一键安装
 
-从[最新正式版](https://github.com/CH-ZHOU-0512/codex-proxy-guardian/releases/latest)下载 `CodexProxyGuardian-Setup-版本号.exe`，双击后确认界面中的仓库地址为 `CH-ZHOU-0512/codex-proxy-guardian`，再点击“立即安装”。它只安装到当前用户，无需管理员权限。
+从[最新正式版](https://github.com/CH-ZHOU-0512/codex-proxy-guardian/releases/latest)下载 `CodexProxyGuardian-Setup-版本号.exe`，双击后确认界面中的仓库地址为 `CH-ZHOU-0512/codex-proxy-guardian`，再点击“立即安装”。它只安装到当前用户，无需管理员权限。v1.4.0 起，窗口会按实际解压字节和已完成安装阶段显示 0–100% 进度，并说明当前正在检查或等待什么。
 
 项目目前没有商业代码签名证书，Windows SmartScreen 可能显示无法识别提示。只应从本仓库正式 Release 下载并核对 `.sha256`；不确定来源或企业策略阻止未签名 EXE 时，使用下面的 ZIP 方式，不要关闭 Windows 安全功能。
 
@@ -122,4 +122,4 @@ macOS/Linux 在解压目录运行（目录已删除时可重新下载同平台�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.3.1** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.4.0** 同步。
