@@ -21,7 +21,7 @@ codex-proxy-guardian doctor
 
 ## Windows/macOS 仍然需要多次重连
 
-1. 确认代理软件已经运行，并开放 HTTP 或混合端口；
+1. 确认代理软件已经运行，并开放 HTTP/HTTPS、SOCKS5 或混合端口；
 2. 检查状态中的有效代理与效果证据；
 3. Windows 可先用 **Codex (Managed Proxy)** 验证确定性启动；
 4. 默认自动模式仍不稳定时，再尝试严格模式；
@@ -44,7 +44,7 @@ codex-guard resume --last
 
 ## Guardian 找不到代理
 
-Guardian 需要带明确端口的 HTTP、HTTPS 或混合代理。纯 SOCKS、PAC/WPAD 或只有 TUN 的透明代理可能无法被明确发现与验证。
+Guardian 支持带明确端口的 HTTP/HTTPS、SOCKS5/SOCKS5H 代理，也支持系统 PAC/WPAD。先检查代理软件是否真的暴露了代理端口；仅 TUN、SOCKS4 或带账号密码的代理 URL 不会被采用。
 
 Windows 在安装目录的 `config.json` 设置：
 
@@ -54,7 +54,15 @@ Windows 在安装目录的 `config.json` 设置：
 }
 ```
 
-macOS 配置位于 `~/Library/Application Support/CodexProxyGuardian/config.json`；Linux 位于 `${XDG_CONFIG_HOME:-~/.config}/codex-proxy-guardian/config.json`，使用同一字段。请把端口换成代理程序实际开放的 HTTP/混合端口。
+纯 SOCKS5 可写为 `"ExplicitProxy": "socks5h://127.0.0.1:1080"`。需要指定 PAC 时使用：
+
+```json
+{
+  "ExplicitPAC": "https://example.com/proxy.pac"
+}
+```
+
+macOS 配置位于 `~/Library/Application Support/CodexProxyGuardian/config.json`；Linux 位于 `${XDG_CONFIG_HOME:-~/.config}/codex-proxy-guardian/config.json`，使用同一字段。请把地址和端口换成代理程序实际提供的值。PAC 下载、执行和缓存都有时间/大小上限；无法安全验证时会保持原状。
 
 ## macOS 找不到桌面应用
 
@@ -86,4 +94,4 @@ Windows 更新日志位于安装目录 `logs\update-*.jsonl`。macOS 日志位�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.2.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.3.0** 同步。

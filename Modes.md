@@ -41,4 +41,4 @@ codex-proxy-guardian mode strict
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.2.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.3.0** 同步。

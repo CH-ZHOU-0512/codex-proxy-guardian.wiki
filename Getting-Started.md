@@ -8,7 +8,17 @@
 | macOS | Intel / Apple Silicon，ChatGPT / Codex 桌面应用 |
 | Linux | x64 / ARM64，官方 Codex CLI；GNOME 系统代理可自动读取，其他桌面可指定代理 |
 
-本机还需要已有可用的 HTTP、HTTPS 或混合代理端口，例如 Clash、Mihomo、v2rayN、sing-box 提供的监听。纯 SOCKS、只有 TUN 而没有 HTTP/混合端口、PAC/WPAD 等环境不一定能被明确验证。
+本机还需要已有可用的 HTTP/HTTPS、SOCKS5 代理端口，或已由系统配置的 PAC/WPAD，例如 Clash、Mihomo、v2rayN、sing-box 提供的监听。仅 TUN 且不暴露代理端口、SOCKS4 和带账号密码的代理 URL 暂不支持。
+
+PAC/WPAD 默认自动发现。如果系统配置无法读取，可在安装目录的 `config.json` 中指定：
+
+```json
+{
+  "ExplicitPAC": "https://example.com/proxy.pac"
+}
+```
+
+Guardian 会按实际 Codex 目标解析 PAC，再用解析出的端点发起真实 HTTPS 验证；如果不能安全得到一个可共用的有效端点，就保持原状而不猜测。
 
 ## Windows 安装
 
@@ -112,4 +122,4 @@ macOS/Linux 在解压目录运行（目录已删除时可重新下载同平台�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.2.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.3.0** 同步。
