@@ -102,8 +102,19 @@ Windows 更新日志位于安装目录 `logs\update-*.jsonl`。macOS 日志位�
 
 Windows v1.4.4 起，如果“立即检查更新”显示“本次尚未完成检查”，表示另一个更新任务正在占用更新器，并不代表已经是最新版。稍后重试即可；正常结果会同时列出本机版本、远端版本、通道和检查时间。
 
+## Codex 更新后又开始重连
+
+先查看 `Status.ps1` 与 `Doctor.ps1 -Online`：
+
+- `ObservingAfterCodexUpdate`：Guardian 正在等待至少 60 秒、3 次新鲜关键入口验证；不要把一条旧连接当作新版本已稳定。
+- `UpstreamSuspected`：本地代理端口可达，但关键外部验证失败。Guardian 会保留 Codex，不会切换服务商节点；请检查代理软件的上游日志或手动换稳定节点。
+- `CodexCompatibilityReviewRequired`：新版本的启动入口或代理证据无法确认。Guardian 已暂停自动修复并保持 Codex 打开，同时会继续按正式通道检查适配更新。
+- `Compatible` 且没有 `codex_restart` / `proxy_changed`：界面重连更可能来自流式链路或上游节点，不应归因于 Guardian 重启。
+
+短 HTTPS 探测与本地 TCP 元数据只能给出间接证据，无法从外部证明登录态长时间 SSE/HTTP 流绝对稳定；因此状态会如实显示 `StreamStability=IndirectEvidenceOnly`。
+
 提交 Issue 时请附上脱敏 Doctor JSON，不要直接上传可能含私人路径的完整日志。
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.4.5** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.5.0** 同步。

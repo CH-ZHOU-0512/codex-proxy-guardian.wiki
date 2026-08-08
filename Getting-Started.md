@@ -95,6 +95,8 @@ cd $env:LOCALAPPDATA\CodexProxyGuardian
 .\Doctor.ps1 -Online
 ```
 
+Windows v1.5.0 的状态还会显示 `CodexCompatibilityState`、兼容证据、更新检查状态、更新后观察样本以及 `StreamStability`。正常情况下兼容状态为 `Compatible`；若为 `CodexCompatibilityReviewRequired`，当前 Codex 会保持打开，Guardian 会暂停自动修复并继续等待正式适配更新。
+
 macOS/Linux：
 
 ```sh
@@ -122,4 +124,4 @@ macOS/Linux 在解压目录运行（目录已删除时可重新下载同平台�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.4.5** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.5.0** 同步。
