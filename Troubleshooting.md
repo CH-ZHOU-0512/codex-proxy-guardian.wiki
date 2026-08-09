@@ -22,10 +22,10 @@ codex-proxy-guardian doctor
 ## Windows/macOS 仍然需要多次重连
 
 1. 确认代理软件已经运行，并开放 HTTP/HTTPS、SOCKS5 或混合端口；
-2. 检查状态中的有效代理与效果证据；
-3. Windows 可先用 **Codex (Managed Proxy)** 验证确定性启动；
-4. 默认自动模式仍不稳定时，再尝试严格模式；
-5. 提交 Issue 时附上 `Doctor` 的脱敏输出。
+2. Windows 先运行 `Status.ps1`，查看 `StreamingProxyGuaranteed`、`EffectivenessEvidence` 和 `GuardianState`；
+3. 若为 `SystemProxyHttpTrafficOnly`，完成当前任务后同意一次修复提示，或关闭 Codex 后从 **Codex (Managed Proxy)** 打开；
+4. 若已是 `ManagedTrafficObserved` 且 Guardian 同期没有 `codex_restart` / `proxy_changed`，请检查代理节点的 TLS/WebSocket 重置和上游超时；
+5. 默认自动模式仍不稳定时，再尝试严格模式；提交 Issue 时附上 `Doctor` 的脱敏输出。
 
 ### Guardian 没有重启，但 Codex 仍显示“正在重新连接”
 
@@ -35,11 +35,13 @@ v1.4.5 起，Windows 设置页会直接显示归因说明；状态与 Doctor 会
 
 ## Windows/macOS 桌面应用反复重启
 
-Windows 请先确认已经升级到 **v1.4.3 或更高版本**。v1.4.2 对混合端口的修复不完整，已标记为被取代的预发布版，请勿继续使用。v1.4.3 会把同一主机和端口的 HTTP/SOCKS 识别变化视为同一个端点，并在所有可能关闭现有 Codex 的 Guardian 路径上要求前台确认。
+Windows 请先升级到 **v1.5.1 或更高版本**。v1.4.2 对混合端口的修复不完整，已标记为被取代的预发布版；v1.5.0 及更早版本又可能把普通启动的系统代理 HTTP 流量误当成流式代理已完整继承。
 
-如果确认框出现但你正在执行任务，请选择“否”或让它超时，当前 Codex 会保持运行并进入暂缓期。如果 v1.4.3 仍在没有确认的情况下被关闭，先执行 `.\Control.ps1 -Action Stop` 停止 Guardian 后台进程以保护任务，再附上 `Doctor.ps1` 的脱敏输出和大致发生时间提交 Issue；这时也要排查 Codex 自身更新或 Windows 进程终止事件。
+立即切回自动模式。v1.5.1 的修复只有明确点击提示框的“是”才会关闭并重启 Codex；点击“否”、超时或提示失败都会保留当前任务，并至少 60 分钟不再因同类流式证据询问。达到次数限制后熔断器会阻止继续重启，不要关闭熔断后反复尝试。
 
 macOS 请先切回自动模式。达到次数限制后熔断器会阻止继续重启。检查最近日志中的代理候选变化和修复原因，不要关闭熔断后反复尝试。
+
+如果 `GuardianState=CodexCompatibilityReviewRequired`，表示新 Codex 的受管启动或新鲜流量证据无法确认。Guardian 已停止自动生命周期操作、保持现有 Codex，并继续即时和每日检查适配更新；不要删除 `state.json` 或提高重启上限绕过保护。
 
 ## Linux 普通 `codex` 没有使用新代理
 
@@ -100,7 +102,7 @@ codex-proxy-guardian update
 
 Windows 更新日志位于安装目录 `logs\update-*.jsonl`。macOS 日志位于 `~/Library/Application Support/CodexProxyGuardian/logs`；Linux 日志位于 `${XDG_STATE_HOME:-~/.local/state}/codex-proxy-guardian/logs`。更新校验或安装失败时会保留当前版本或回滚，不会修改系统代理。
 
-Windows v1.4.4 起，如果“立即检查更新”显示“本次尚未完成检查”，表示另一个更新任务正在占用更新器，并不代表已经是最新版。稍后重试即可；正常结果会同时列出本机版本、远端版本、通道和检查时间。
+Settings 从 v1.4.4 起会区分“更新器正忙，本次没有执行检查”和“检查完成，没有更高版本”，并显示本机版本、远端版本、通道、时间和 GitHub Releases 来源。看到“检查尚未完成”时稍后重试，不要把它解释为已经是最新版。
 
 ## Codex 更新后又开始重连
 
@@ -117,4 +119,4 @@ Windows v1.4.4 起，如果“立即检查更新”显示“本次尚未完成�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.5.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.5.1** 同步。

@@ -2,7 +2,7 @@
 
 Codex Proxy Guardian 是一个跨平台的 Codex 代理守护工具，主要减少因 Codex 没有继承代理或仍在使用旧端口造成的反复重连。
 
-当前正式版本：**v1.5.0**。新安装默认使用自动模式、开启每日更新检查，并只跟随 Stable Release。Windows 一键安装器会显示当前阶段和 0–100% 进度，并在完成前核对 Guardian 进程确实存活。
+当前正式版本：**v1.5.1**。新安装默认使用自动模式、开启安全自动更新，并只跟随 Stable Release。Windows 一键安装器会显示当前阶段和 0–100% 进度，并在完成前核对 Guardian 进程确实存活。
 
 很多代理软件会在本机提供 `127.0.0.1:端口`。浏览器能联网，不代表 Codex 已经拿到了同一个代理；代理软件重启、切换配置或更新后，端口还可能变化。Guardian 会持续发现并实际验证当前代理，再按平台采用安全的处理方式。
 
@@ -17,17 +17,25 @@ Codex Proxy Guardian 是一个跨平台的 Codex 代理守护工具，主要减�
 
 | 平台 | 面向的 Codex | 安装后怎么用 |
 | --- | --- | --- |
-| Windows 11 x64 / ARM64 | Store / MSIX 桌面端 | 继续点击原来的 Codex 图标 |
+| Windows 11 x64 / ARM64 | Store / MSIX 桌面端 | 推荐使用 **Codex (Managed Proxy)** 快捷方式 |
 | macOS Intel / Apple Silicon | ChatGPT / Codex 桌面应用 | 继续正常打开桌面应用 |
 | Linux x64 / ARM64 | 官方 Codex CLI | 用 `codex-guard` 代替 `codex` 启动 |
 
-Windows 和 macOS 可以在防抖、冷却与熔断保护下受控修复桌面应用。Linux 当前没有官方 Codex 桌面应用，因此 Guardian 不会结束或重启交互式终端；`codex-guard` 会把已经验证的代理注入新启动的官方 Codex CLI，并保留终端与全部参数。
+Windows 和 macOS 可以在防抖、冷却与熔断保护下受控修复桌面应用。Windows 上只有用户明确同意修复提示后，Guardian 才会关闭并受管重启 Codex；拒绝、超时或提示失败都会保留当前任务。Linux 当前没有官方 Codex 桌面应用，因此 Guardian 不会结束或重启交互式终端；`codex-guard` 会把已经验证的代理注入新启动的官方 Codex CLI，并保留终端与全部参数。
+
+## 为什么新版更可靠
+
+v1.5.1 不再把“普通 Codex 通过 Windows 系统代理产生了 HTTP 流量”误判成“WebSocket/流式代理已经生效”。Windows 只有同时取得**受管启动参数匹配**和**新进程真实代理流量**，才显示 `StreamingProxyGuaranteed=true`。否则 Guardian 会保留当前任务并请求一次受管修复。
+
+每次检测到 Codex 包版本变化，旧兼容证据都会失效。Guardian 会重新解析 MSIX 真实入口、执行新鲜关键目标验证、重新建立进程流量证据，并立即检查经过版本、资产名和 SHA-256 校验的 Guardian 更新；每日检查继续兜底。无法确认时进入安全保持，不用反复重启假装已经修好。
+
+这套机制自动处理的是**发现变化、通用适配、重新验证、精确降级和安装已经发布的适配**。如果未来 Codex 删除现有启动机制或引入全新协议，任何本地工具都不能在新代码发布前自动发明实现；Guardian 会先保护当前任务并给出准确证据，适配发布后再自动更新接管。
 
 ## 普通用户怎么用
 
 1. 打开[最新正式版](https://github.com/CH-ZHOU-0512/codex-proxy-guardian/releases/latest)，下载与系统和 CPU 对应的安装包。
 2. Windows 双击 Setup EXE；macOS/Linux 解压后以普通用户运行 `./install.sh`，不要使用管理员权限或 `sudo`。
-3. Windows/macOS 以后照常打开桌面应用；Linux 使用 `codex-guard`。
+3. Windows 推荐从开始菜单打开 **Codex (Managed Proxy)**；继续点原图标也可以，证据不足时 Guardian 会先询问。macOS 照常打开桌面应用；Linux 使用 `codex-guard`。
 4. Guardian 会随当前用户登录静默启动，不需要每次手动运行守护程序。
 
 新用户建议继续阅读：
@@ -42,4 +50,4 @@ Windows 和 macOS 可以在防抖、冷却与熔断保护下受控修复桌面�
 
 ---
 
-本文档已与正式版 **v1.5.0** 同步。
+本文档已与正式版 **v1.5.1** 同步。
