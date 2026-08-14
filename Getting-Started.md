@@ -39,7 +39,7 @@ Unblock-File .\Install.ps1
 
 默认安装到 `%LOCALAPPDATA%\CodexProxyGuardian`，创建登录自启、每日安全更新任务、设置入口和 **Codex (Managed Proxy)** 确定性快捷方式。
 
-Windows 日常推荐从开始菜单打开 **Codex (Managed Proxy)**。它会为新 Codex 进程树同时注入 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`、`WS_PROXY`、`WSS_PROXY`（含小写形式）和 Chromium 代理参数。继续点原来的 Codex 图标也可以；如果只观察到系统代理 HTTP 流量、还不能证明流式连接已继承显式代理，Guardian 会在防抖后询问是否切换。只有明确点击“是”才会关闭并重启 Codex，点击“否”、超时或提示异常都会保留当前任务。
+Windows 日常推荐从开始菜单打开 **Codex (Managed Proxy)**。它会为新 Codex 进程树同时注入 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`、`WS_PROXY`、`WSS_PROXY`（含小写形式）和 Chromium 代理参数。继续点原来的 Codex 图标也可以；如果只观察到系统代理 HTTP 流量、还不能证明流式连接已继承显式代理，Guardian 会在防抖后询问是否切换。只有明确点击“重启Codex”才会执行；选择“60分钟后再提醒我”、关闭或最小化确认窗口，都不会立即中断当前任务。
 
 ## macOS 安装
 
@@ -132,4 +132,4 @@ macOS/Linux 在解压目录运行（目录已删除时可重新下载同平台�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.5.2** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.5.3** 同步。
