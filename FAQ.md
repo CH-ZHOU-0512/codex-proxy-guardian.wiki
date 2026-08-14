@@ -60,7 +60,7 @@ v1.5.1 起还要看 `StreamingProxyGuaranteed`。若为 `false` 或 `Effectivene
 
 ## 更新时会中断正在使用的 Codex 吗？
 
-更新会重启 Guardian 后台进程，不等于重启 Codex。Windows 如果随后确实需要校正 Codex，仍必须先得到前台的“重启Codex”确认；稍后提醒、关闭、超时或提示失败都会保留当前任务。macOS 仍受防抖、冷却、次数限制与熔断保护；Linux 更新不会结束或重启交互式 Codex CLI 会话。模式设置本身会被后台热加载。
+更新会重启 Guardian 后台进程，不等于重启 Codex。v1.5.4 会在自动更新完成后通知一次，并明确 Codex 无需重启。Windows 如果随后确实需要校正 Codex，仍必须先得到前台的“重启Codex”确认；稍后提醒、关闭、超时或提示失败都会保留当前任务。macOS 仍受防抖、冷却、次数限制与熔断保护；Linux 更新不会结束或重启交互式 Codex CLI 会话。
 
 ## Codex 更新后，我还要重新安装或等手工修复吗？
 
@@ -76,4 +76,4 @@ Codex、ChatGPT 桌面应用、Windows、macOS 和 Linux 桌面环境都可能�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.5.3** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.5.4** 同步。

@@ -106,6 +106,8 @@ Settings 从 v1.4.4 起会区分“更新器正忙，本次没有执行检查”
 
 v1.5.2 起再查看 `NetworkRoute`、最终更新事件与 `UpdateRetryAfterUtc`：更新器会优先使用 Guardian 已验证的代理并有限重试，失败后再尝试 Windows 默认网络；Codex 版本触发的失败检查会在同一版本上自动重试。若仍停留在 v1.5.1 且该机必须走代理才能访问 GitHub，请手动原位安装一次 v1.5.2，这是旧更新器无法下载自身修复的引导边界。
 
+v1.5.4 起，自动更新成功会记录 `automatic_update_notification_shown` 并发送一次桌面通知；若系统通知不可用则记录 `automatic_update_notification_failed`，但不影响已经完成的更新。通知会明确 Codex 无需重启，同一版本不会在每次登录重复出现。
+
 ## Codex 更新后又开始重连
 
 先查看 `Status.ps1` 与 `Doctor.ps1 -Online`：
@@ -123,4 +125,4 @@ v1.5.2 起再查看 `NetworkRoute`、最终更新事件与 `UpdateRetryAfterUtc`
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.5.3** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.5.4** 同步。

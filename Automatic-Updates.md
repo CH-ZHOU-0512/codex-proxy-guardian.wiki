@@ -16,6 +16,8 @@ v1.5.2 起，Windows 更新器优先复用 Guardian 已实际验证的网络路�
 
 Codex 版本变化只会触发更新任务，**不会预先标记为检查成功**。Guardian 会读取任务的终态；失败后，同一 Codex 版本也会按间隔重试。新安装默认 15 分钟后重试，升级安装会保留用户已有的自定义间隔。
 
+v1.5.4 起，后台安装成功后会发送一次桌面通知，告诉你从哪个版本更新到了哪个版本，并明确 Codex 无需重启。Windows、macOS 与常见 Linux 桌面环境均已覆盖；同一版本只通知一次。高级用户可把 `NotifyAfterAutomaticUpdate` 设为 `false`。
+
 ## 各平台下载什么
 
 - Windows 已安装版本使用对应 Release ZIP 更新，不需要反复下载 Setup EXE。
@@ -72,4 +74,4 @@ Windows 可打开 **Codex Proxy Guardian Settings**。macOS/Linux 可编辑各�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.5.3** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.5.4** 同步。
