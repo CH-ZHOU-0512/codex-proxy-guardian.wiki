@@ -104,6 +104,8 @@ Windows 更新日志位于安装目录 `logs\update-*.jsonl`。macOS 日志位�
 
 Settings 从 v1.4.4 起会区分“更新器正忙，本次没有执行检查”和“检查完成，没有更高版本”，并显示本机版本、远端版本、通道、时间和 GitHub Releases 来源。看到“检查尚未完成”时稍后重试，不要把它解释为已经是最新版。
 
+v1.5.2 起再查看 `NetworkRoute`、最终更新事件与 `UpdateRetryAfterUtc`：更新器会优先使用 Guardian 已验证的代理并有限重试，失败后再尝试 Windows 默认网络；Codex 版本触发的失败检查会在同一版本上自动重试。若仍停留在 v1.5.1 且该机必须走代理才能访问 GitHub，请手动原位安装一次 v1.5.2，这是旧更新器无法下载自身修复的引导边界。
+
 ## Codex 更新后又开始重连
 
 先查看 `Status.ps1` 与 `Doctor.ps1 -Online`：
@@ -113,10 +115,12 @@ Settings 从 v1.4.4 起会区分“更新器正忙，本次没有执行检查”
 - `CodexCompatibilityReviewRequired`：新版本的启动入口或代理证据无法确认。Guardian 已暂停自动修复并保持 Codex 打开，同时会继续按正式通道检查适配更新。
 - `Compatible` 且没有 `codex_restart` / `proxy_changed`：界面重连更可能来自流式链路或上游节点，不应归因于 Guardian 重启。
 
+若 `StreamingProxyGuaranteed=false` 或 `EffectivenessEvidence=SystemProxyHttpTrafficOnly`，打开 Settings，点击 **修复流式代理（重启前会再次确认）**。按钮只发起受管修复请求；Guardian 必须再次取得前台确认后才会关闭 Codex。若已经是 `ManagedTrafficObserved`，且同期没有 `codex_restart` / `proxy_changed`，请排查代理节点的 TLS/WebSocket 重置或上游超时。
+
 短 HTTPS 探测与本地 TCP 元数据只能给出间接证据，无法从外部证明登录态长时间 SSE/HTTP 流绝对稳定；因此状态会如实显示 `StreamStability=IndirectEvidenceOnly`。
 
 提交 Issue 时请附上脱敏 Doctor JSON，不要直接上传可能含私人路径的完整日志。
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.5.1** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.5.2** 同步。

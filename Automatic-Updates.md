@@ -10,7 +10,11 @@
 
 自动更新能安装**已经发布**的新适配，不能在上游引入未知协议时凭空生成代码。这一边界的目的，是让失败结果可验证、可解释且不打断任务，而不是用反复重启掩盖不兼容。
 
-立即触发更新前，Guardian 还会核对安装标记、项目安装根目录、计划任务动作和准确的 `Update.ps1` 路径，避免启动被替换或来源不明的任务。适配发布后按版本、标签、资产名、包内 `VERSION` 与 SHA-256 校验链自动安装，不需要重新安装或手动改配置。
+立即触发更新前，Guardian 还会核对安装标记、项目安装根目录、计划任务动作和准确的 `Update.ps1` 路径，避免启动被替换或来源不明的任务。适配发布后按版本、标签、资产名、包内 `VERSION` 与 SHA-256 校验链自动安装。
+
+v1.5.2 起，Windows 更新器优先复用 Guardian 已实际验证的网络路线：HTTP/HTTPS 代理通过 PowerShell 请求，SOCKS5/SOCKS5H 通过 Windows 11 自带的 `curl.exe` 请求；首选路线失败会有限重试，再尝试 Windows 默认网络。状态、设置和 Doctor 会显示 `NetworkRoute`、最终事件与下次重试时间。
+
+Codex 版本变化只会触发更新任务，**不会预先标记为检查成功**。Guardian 会读取任务的终态；失败后，同一 Codex 版本也会按间隔重试。新安装默认 15 分钟后重试，升级安装会保留用户已有的自定义间隔。
 
 ## 各平台下载什么
 
@@ -34,6 +38,10 @@ Windows 会在安装前快照现有文件，失败时尝试恢复原版本并重
 ### Windows 旧版始终说“没有更新”
 
 v1.0.0–v1.3.0 在 Windows PowerShell 5.1 下可能无法枚举 GitHub 返回的 Release 数组，从而误报 `update_not_available`。请从[最新正式版](https://github.com/CH-ZHOU-0512/codex-proxy-guardian/releases/latest)下载 v1.3.1 或更高版本的 Setup EXE 原位安装一次；之后每日自动检查即可恢复。现有配置会被保留。
+
+### v1.5.1 没有自动收到 v1.5.2
+
+v1.5.1 的缺陷位于旧更新器自身：如果那台电脑必须经过 Guardian 发现的代理才能访问 GitHub，旧更新器可能无法下载修复它自己的新版。这类机器需要从[最新正式版](https://github.com/CH-ZHOU-0512/codex-proxy-guardian/releases/latest)手动运行一次 v1.5.2 Setup EXE 原位升级；配置与日志会保留。完成这一次引导后，后续更新即可使用代理感知与失败重试链路。
 
 Windows：
 
@@ -64,4 +72,4 @@ Windows 可打开 **Codex Proxy Guardian Settings**。macOS/Linux 可编辑各�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.5.1** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.5.2** 同步。

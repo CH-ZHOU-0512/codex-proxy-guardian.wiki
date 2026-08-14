@@ -98,7 +98,7 @@ cd $env:LOCALAPPDATA\CodexProxyGuardian
 .\Doctor.ps1 -Online
 ```
 
-Windows v1.5.1 的状态会显示 `CodexCompatibilityState`、兼容证据、更新检查状态、更新后观察样本和 `StreamStability`。重点看：
+Windows v1.5.2 的状态会显示 `CodexCompatibilityState`、兼容证据、更新检查结果、更新网络路线、失败重试时间、更新后观察样本和 `StreamStability`。重点看：
 
 - `StreamingProxyGuaranteed=true`：已同时观察到受管启动和实际代理流量；
 - `EffectivenessEvidence=SystemProxyHttpTrafficOnly`：只能证明普通 HTTP 走了系统代理，不能证明 WebSocket/流式子进程已继承显式代理；
@@ -132,4 +132,4 @@ macOS/Linux 在解压目录运行（目录已删除时可重新下载同平台�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.5.1** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.5.2** 同步。
