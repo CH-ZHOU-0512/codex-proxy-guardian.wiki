@@ -31,7 +31,7 @@ codex-proxy-guardian doctor
 
 先对照发生时间查看 Guardian 日志。存在 `codex_restart` 或 `proxy_changed`，才有 Guardian 生命周期动作的证据。如果同一时间没有这两个事件，而代理或 Codex 日志出现 TLS EOF、WebSocket reset、Windows `10054` 或请求超时，那么被中断的通常是代理上游的流式连接，不是 Guardian 关闭了应用。
 
-v1.6.0 起，Guardian 会监听 Codex 日志并在发现 WebSocket/流式失败后立即重新验证；状态里的 `reconnectSignalsDetected`、`lastReconnectCategory`、`lastReconnectErrorClass` 和 `reconnectListenerAction` 可用于判断监听是否捕获到真实信号。监听只会复核代理，不会因为“正在重新连接”就关闭 Codex。
+v1.6.1 起，Guardian 会监听 Codex 日志并在发现 WebSocket/流式失败后立即重新验证；状态里的 `reconnectSignalsDetected`、`lastReconnectCategory`、`lastReconnectErrorClass` 和 `reconnectListenerAction` 可用于判断监听是否捕获到真实信号。监听只会复核代理，不会因为“正在重新连接”就关闭 Codex。
 
 Windows 设置页会直接显示归因说明；状态与 Doctor 会列出重连含义、应核对的事件、常见上游信号以及“Guardian 不管理服务商节点”的边界。`ProxyCriticalTargetsPassed` 与 `ProxyCriticalFailures` 仍用于判断 `chatgpt.com` 等关键入口能否通过。Guardian 可以尝试其他已发现的地址或协议，但不会擅自切换代理软件中的服务商节点。若代理软件日志出现上游 `i/o timeout`，请在代理软件里选择更稳定的节点。
 
@@ -106,7 +106,7 @@ Windows 更新日志位于安装目录 `logs\update-*.jsonl`。macOS 日志位�
 
 Settings 从 v1.4.4 起会区分“更新器正忙，本次没有执行检查”和“检查完成，没有更高版本”，并显示本机版本、远端版本、通道、时间和 GitHub Releases 来源。看到“检查尚未完成”时稍后重试，不要把它解释为已经是最新版。
 
-v1.6.0 起再查看 `NetworkRoute`、最终更新事件与 `UpdateRetryAfterUtc`：Windows 更新器优先使用系统自带 `curl.exe`，并在失败后有限重试和回退到 Windows 默认网络；Codex 版本触发的失败检查会在同一版本上自动重试。若更新计划任务丢失，Guardian 会从安装目录内的已校验更新器兜底执行。
+v1.6.1 起再查看 `NetworkRoute`、最终更新事件与 `UpdateRetryAfterUtc`：Windows 更新器优先使用系统自带 `curl.exe`，代理限流时会明确记录 `WindowsDirectRoute` 直连回退；Codex 版本触发的失败检查会在同一版本上自动重试。若更新计划任务丢失，Guardian 会从安装目录内的已校验更新器兜底执行。
 
 v1.5.4 起，自动更新成功会记录 `automatic_update_notification_shown` 并发送一次桌面通知；若系统通知不可用则记录 `automatic_update_notification_failed`，但不影响已经完成的更新。通知会明确 Codex 无需重启，同一版本不会在每次登录重复出现。
 
@@ -127,4 +127,4 @@ v1.5.4 起，自动更新成功会记录 `automatic_update_notification_shown` �
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.6.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.6.1** 同步。

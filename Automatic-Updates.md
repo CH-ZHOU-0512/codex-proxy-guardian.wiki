@@ -12,7 +12,7 @@
 
 立即触发更新前，Guardian 还会核对安装标记、项目安装根目录、计划任务动作和准确的 `Update.ps1` 路径，避免启动被替换或来源不明的任务。适配发布后按版本、标签、资产名、包内 `VERSION` 与 SHA-256 校验链自动安装。
 
-v1.6.0 起，Windows 更新器优先使用系统自带 `curl.exe`（包括已验证的 HTTP/HTTPS/SOCKS5 代理和直连回退），避开部分 PowerShell 网络栈对 GitHub 返回的误报 403；首选路线失败会有限重试，再尝试 Windows 默认网络。状态、设置和 Doctor 会显示 `NetworkRoute`、最终事件与下次重试时间。
+v1.6.1 起，Windows 更新器优先使用系统自带 `curl.exe`；代理出口被 GitHub API 限流或返回 403 时，会明确使用 `curl --noproxy "*"` 直连回退，不把同一个受限代理重复当成默认网络。状态、设置和 Doctor 会显示 `NetworkRoute`、最终事件与下次重试时间。
 
 Guardian 同时监听 Codex 日志和 `update-status.json`。监听只是提前唤醒代理复核与更新心跳，不会因为日志出现“重连”就擅自关闭或重启 Codex。
 
@@ -76,4 +76,4 @@ Windows 可打开 **Codex Proxy Guardian Settings**。macOS/Linux 可编辑各�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.6.0** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.6.1** 同步。
