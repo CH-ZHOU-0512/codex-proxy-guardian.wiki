@@ -4,7 +4,7 @@
 
 分平台看：
 
-- **Windows：**会。只需安装一次，Guardian 会立即启动并随当前用户登录静默运行。为获得 WebSocket/流式代理的确定性保证，日常推荐从开始菜单打开 **Codex (Managed Proxy)**；继续点原图标也可以，证据不足时 Guardian 会先询问是否切换。
+- **Windows：**会。只需安装一次，Guardian 会立即启动并随当前用户登录静默运行。日常照常打开 Codex；端点变化时 Guardian 会在后台验证并尝试原地接续兼容端口，不需要额外确认。
 - **macOS：**会。只需安装一次，以后继续正常打开桌面应用。
 - **Linux：**后台 Guardian 也会自动运行，但启动官方 Codex CLI 时请使用 `codex-guard`。后台进程无法改写另一个已经启动的终端环境。
 
@@ -38,11 +38,11 @@ v1.4.4 起，Windows 还要求 `chatgpt.com` 关键入口必须通过；API 与�
 
 ## Guardian 没有重启，为什么 Codex 仍会显示“正在重新连接”？
 
-“正在重新连接”表示 Codex 的流式连接断开后正在重试，不等于 Guardian 重启了 Codex。请先对照同一时间的 Guardian 日志：存在 `codex_restart` 或 `proxy_changed`，才有 Guardian 生命周期动作的证据；若两者都没有，常见原因是当前代理服务商节点出现 TLS EOF、WebSocket reset、Windows `10054` 或请求超时。
+“正在重新连接”表示 Codex 的流式连接断开后正在重试。v1.8.0 根本不会关闭或重启 Codex；请看 `proxy_changed_in_place`、`InPlaceProxyRelayActive` 和关键目标验证结果。端点与转发正常时，常见原因是当前代理服务商节点出现 TLS EOF、WebSocket reset、Windows `10054` 或请求超时。
 
 v1.4.5 起，Windows 设置页会直接显示这段边界说明，`Status.ps1` 与 `Doctor.ps1` 也会输出重连含义、应核对的事件和常见上游信号。Guardian 可以判断关键入口是否可用并尝试其他已发现候选，但它不是代理软件，不能在不改变用户网络选择的前提下修复服务商节点自身的丢包。遇到代理软件日志中的上游 `i/o timeout`，请手动换一个稳定节点。
 
-v1.5.1 起还要看 `StreamingProxyGuaranteed`。若为 `false` 或 `EffectivenessEvidence=SystemProxyHttpTrafficOnly`，只能证明普通 HTTP 可能经过系统代理，不能证明 WebSocket/流式进程已继承显式代理；完成当前任务后同意一次修复提示，或关闭 Codex 后从 **Codex (Managed Proxy)** 打开。若已经是 `ManagedTrafficObserved`，且同期没有 `codex_restart` / `proxy_changed`，剩余重连更可能来自代理节点的上游重置或超时。
+v1.8.0 还要看 `CodexLogBackend=LegacyTextAndSqliteWal`。Codex `26.1021.3705.0` 的 `n/5` 重试、远控 WebSocket 和本地 IPC 错误会从 `logs_2.sqlite-wal` 实时识别；若已经是 `ManagedTrafficObserved` 或原地转发健康，剩余重连更可能来自代理节点的上游重置或超时。
 
 ## 会修改系统代理吗？
 
@@ -50,21 +50,21 @@ v1.5.1 起还要看 `StreamingProxyGuaranteed`。若为 `false` 或 `Effectivene
 
 ## Safe 与 Enforce 怎么选？
 
-绝大多数用户保持默认自动（Safe）即可。Safe 会先观察真实流量；Windows 上普通启动产生的系统代理 HTTP 流量不再等于流式代理已生效，只有受管启动参数与新进程流量同时成立才保持不动。严格（Enforce）会更积极地要求启动参数一致，但同样受提示、防抖、冷却、频率限制和熔断保护。Linux CLI 无论哪种模式都不会被自动重启。
+绝大多数用户保持默认自动（Safe）即可。Safe 会先观察真实流量并在兼容端口变化时原地接续；严格（Enforce）会更积极地重新验证和缩短观察时间。两种模式都遵守 `CodexRestartPolicy=Never`。
 
 ## Guardian 会不会突然关闭正在使用的 Codex？
 
-**Windows v1.4.3 起，Guardian 自己不会再静默关闭现有 Codex。**v1.5.3 使用简洁的品牌确认窗口，支持最小化和高 DPI 清晰显示。只有明确选择“重启Codex”才会执行；选择“60分钟后再提醒我”、关闭窗口、按 Esc、倒计时结束或界面失败都会保留当前任务。
+**不会。v1.8.0 把 `CodexRestartPolicy=Never` 设为硬策略。** 自动与严格模式都没有关闭或重启 Codex 的运行路径；不能原地修复时只记录原因并保持当前任务。
 
-自动发现时，同一个主机和端口的 HTTP/SOCKS 标记变化只记录诊断信息，不视为代理地址变化，也不会触发重启。如果 Codex 自身更新、Windows 或其他软件关闭了进程，则不属于 Guardian 能拦截的重启路径，可结合 Guardian 日志和系统事件继续排查。
+自动发现时，同一个主机和端口的 HTTP/SOCKS 标记变化只记录诊断信息，不视为代理地址变化。如果 Codex 自身更新、Windows 或其他软件关闭了进程，可结合 Guardian 日志和系统事件继续排查。
 
 ## 更新时会中断正在使用的 Codex 吗？
 
-更新会重启 Guardian 后台进程，不等于重启 Codex。v1.5.4 会在自动更新完成后通知一次，并明确 Codex 无需重启。Windows 如果随后确实需要校正 Codex，仍必须先得到前台的“重启Codex”确认；稍后提醒、关闭、超时或提示失败都会保留当前任务。macOS 仍受防抖、冷却、次数限制与熔断保护；Linux 更新不会结束或重启交互式 Codex CLI 会话。
+更新只会替换并重新启动 Guardian 后台进程，不会关闭或重启 Codex。模式设置本身会被后台热加载；更新成功后会向当前登录用户提示一次新版本号。
 
 ## Codex 更新后，我还要重新安装或等手工修复吗？
 
-通常不需要。Windows v1.5.0 起，Guardian 会识别 Codex 包版本变化，重新发现新路径和进程入口，进行兼容审计，并立即检查是否已有经过校验的 Guardian 正式版适配；没有新版时仍会每日检查。v1.5.1 起不使用 Codex 版本白名单：每个新包版本都会让旧证据失效，并重新验证关键目标、受管启动参数和新进程真实代理流量。
+通常不需要。Guardian 会识别 Codex 包版本变化，重新发现新路径和进程入口，进行兼容审计，并立即检查是否已有经过校验的 Guardian 正式版适配。v1.8.0 已适配 `OpenAI.Codex 26.1021.3705.0` 的 `logs_2.sqlite` 日志后端；每个新包版本仍会让旧证据失效并触发重新验证。
 
 如果常规自动发现无法确认新版本兼容，Guardian 不会盲目反复关闭 Codex，而会显示 `CodexCompatibilityReviewRequired` 并暂停自动修复。完全未知的上游内部改动仍可能需要项目维护者发布一次适配；适配发布后，普通用户会通过自动更新拿到它，不需要自己重新开发或反复重装。
 
@@ -76,4 +76,4 @@ Codex、ChatGPT 桌面应用、Windows、macOS 和 Linux 桌面环境都可能�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.5.4** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.8.0** 同步。

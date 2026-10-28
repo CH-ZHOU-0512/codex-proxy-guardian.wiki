@@ -37,9 +37,9 @@ Unblock-File .\Install.ps1
 .\Install.ps1
 ```
 
-默认安装到 `%LOCALAPPDATA%\CodexProxyGuardian`，创建登录自启、每日安全更新任务、设置入口和 **Codex (Managed Proxy)** 确定性快捷方式。
+默认安装到 `%LOCALAPPDATA%\CodexProxyGuardian`，创建登录自启、每小时健康/更新检查、设置入口和兼容旧版本的 **Codex (Managed Proxy)** 快捷方式。
 
-Windows 日常推荐从开始菜单打开 **Codex (Managed Proxy)**。它会为新 Codex 进程树同时注入 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`、`WS_PROXY`、`WSS_PROXY`（含小写形式）和 Chromium 代理参数。继续点原来的 Codex 图标也可以；如果只观察到系统代理 HTTP 流量、还不能证明流式连接已继承显式代理，Guardian 会在防抖后询问是否切换。只有明确点击“重启Codex”才会执行；选择“60分钟后再提醒我”、关闭或最小化确认窗口，都不会立即中断当前任务。
+Windows 日常直接正常打开 Codex 即可。Guardian 会在后台验证系统代理和已知代理程序的真实端点；本机端口变化时，旧端口已释放且协议兼容就原地转发到新端点。兼容快捷方式仍可用于 Codex 尚未运行时的首次受管启动，但 Guardian 不会关闭或重启已运行的 Codex。
 
 ## macOS 安装
 
@@ -83,7 +83,7 @@ codex-guard resume --last
 
 ## 安装后还要做什么
 
-- **Windows：**不需要先开终端或守护程序；推荐打开 **Codex (Managed Proxy)**。原图标仍可使用，必要时 Guardian 会先询问是否受管修复。
+- **Windows：**不需要先开终端或守护程序；正常点 Codex 原图标即可，Guardian 会静默验证和原地接续兼容端口。
 - **macOS：**不需要先开终端或守护程序，照常打开桌面应用。
 - **Linux：**守护服务会自动运行，但启动 Codex CLI 时要用 `codex-guard`。
 - **所有平台：**Guardian 不会修改系统代理、DNS、路由、防火墙或永久环境变量。
@@ -98,9 +98,10 @@ cd $env:LOCALAPPDATA\CodexProxyGuardian
 .\Doctor.ps1 -Online
 ```
 
-Windows v1.5.2 的状态会显示 `CodexCompatibilityState`、兼容证据、更新检查结果、更新网络路线、失败重试时间、更新后观察样本和 `StreamStability`。重点看：
+Windows v1.8.0 的状态会显示 `CodexCompatibilityState`、`CodexLogBackend`、更新检查状态、更新后观察样本、原地转发状态和 `StreamStability`。重点看：
 
-- `StreamingProxyGuaranteed=true`：已同时观察到受管启动和实际代理流量；
+- `CodexLogBackend=LegacyTextAndSqliteWal`：旧版文本日志与新版 `logs_2.sqlite` 监听均已启用；
+- `InPlaceProxyRelayActive=true`：旧本机端点正在安全转发到新端点；
 - `EffectivenessEvidence=SystemProxyHttpTrafficOnly`：只能证明普通 HTTP 走了系统代理，不能证明 WebSocket/流式子进程已继承显式代理；
 - `GuardianState=ObservingAfterCodexUpdate`：Codex 刚更新，正在重新累计新鲜证据；
 - `GuardianState=CodexCompatibilityReviewRequired`：当前机制无法安全确认，Guardian 已保持现有 Codex 并等待适配更新。
@@ -132,4 +133,4 @@ macOS/Linux 在解压目录运行（目录已删除时可重新下载同平台�
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.5.4** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.8.0** 同步。

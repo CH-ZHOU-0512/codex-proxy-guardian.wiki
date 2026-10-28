@@ -22,28 +22,26 @@ codex-proxy-guardian doctor
 ## Windows/macOS 仍然需要多次重连
 
 1. 确认代理软件已经运行，并开放 HTTP/HTTPS、SOCKS5 或混合端口；
-2. Windows 先运行 `Status.ps1`，查看 `StreamingProxyGuaranteed`、`EffectivenessEvidence` 和 `GuardianState`；
-3. 若为 `SystemProxyHttpTrafficOnly`，完成当前任务后同意一次修复提示，或关闭 Codex 后从 **Codex (Managed Proxy)** 打开；
-4. 若已是 `ManagedTrafficObserved` 且 Guardian 同期没有 `codex_restart` / `proxy_changed`，请检查代理节点的 TLS/WebSocket 重置和上游超时；
+2. Windows 先运行 `Status.ps1`，查看 `CodexLogBackend`、`InPlaceProxyRelayActive`、`ProxyCriticalTargetsPassed` 和 `GuardianState`；
+3. 若为 `SystemProxyHttpTrafficOnly`，保持 Codex 打开，让 Guardian 继续验证；端口变化且兼容时会自动建立原地转发；
+4. 若端点与转发均健康，请检查代理节点的 TLS/WebSocket 重置和上游超时；
 5. 默认自动模式仍不稳定时，再尝试严格模式；提交 Issue 时附上 `Doctor` 的脱敏输出。
 
 ### Guardian 没有重启，但 Codex 仍显示“正在重新连接”
 
-先对照发生时间查看 Guardian 日志。存在 `codex_restart` 或 `proxy_changed`，才有 Guardian 生命周期动作的证据。如果同一时间没有这两个事件，而代理或 Codex 日志出现 TLS EOF、WebSocket reset、Windows `10054` 或请求超时，那么被中断的通常是代理上游的流式连接，不是 Guardian 关闭了应用。
+v1.8.0 不会关闭或重启 Codex。先对照发生时间查看 `proxy_changed_in_place`、`InPlaceProxyRelayActive` 和关键目标验证；如果端点正常，而代理或 Codex 日志出现 TLS EOF、WebSocket reset、Windows `10054` 或请求超时，那么被中断的通常是代理上游的流式连接。
 
 v1.6.1 起，Guardian 会监听 Codex 日志并在发现 WebSocket/流式失败后立即重新验证；状态里的 `reconnectSignalsDetected`、`lastReconnectCategory`、`lastReconnectErrorClass` 和 `reconnectListenerAction` 可用于判断监听是否捕获到真实信号。监听只会复核代理，不会因为“正在重新连接”就关闭 Codex。
 
 Windows 设置页会直接显示归因说明；状态与 Doctor 会列出重连含义、应核对的事件、常见上游信号以及“Guardian 不管理服务商节点”的边界。`ProxyCriticalTargetsPassed` 与 `ProxyCriticalFailures` 仍用于判断 `chatgpt.com` 等关键入口能否通过。Guardian 可以尝试其他已发现的地址或协议，但不会擅自切换代理软件中的服务商节点。若代理软件日志出现上游 `i/o timeout`，请在代理软件里选择更稳定的节点。
 
-## Windows/macOS 桌面应用反复重启
+## Windows/macOS 桌面应用意外关闭
 
-Windows 请先升级到 **v1.5.1 或更高版本**。v1.4.2 对混合端口的修复不完整，已标记为被取代的预发布版；v1.5.0 及更早版本又可能把普通启动的系统代理 HTTP 流量误当成流式代理已完整继承。
+Windows 请先升级到 **v1.8.0 或更高版本**。该版本的 Guardian 没有关闭或重启 Codex 的运行路径；若应用仍意外退出，应检查 Codex 自身更新、Windows 应用事件和崩溃记录。
 
-立即切回自动模式。v1.5.3 的确认窗口只有明确点击“重启Codex”才会关闭并重启；选择“60分钟后再提醒我”、关闭窗口、超时或提示失败都会保留当前任务。窗口可以最小化，达到次数限制后熔断器仍会阻止继续重启；不要关闭熔断后反复尝试。
+运行 `Doctor.ps1 -Online` 导出脱敏诊断，并核对同一时间 Guardian 日志是否只包含验证或原地转发事件。macOS/Linux 也遵守同一无重启规则。
 
-macOS 请先切回自动模式。达到次数限制后熔断器会阻止继续重启。检查最近日志中的代理候选变化和修复原因，不要关闭熔断后反复尝试。
-
-如果 `GuardianState=CodexCompatibilityReviewRequired`，表示新 Codex 的受管启动或新鲜流量证据无法确认。Guardian 已停止自动生命周期操作、保持现有 Codex，并继续即时和每日检查适配更新；不要删除 `state.json` 或提高重启上限绕过保护。
+如果 `GuardianState=CodexCompatibilityReviewRequired`，表示新 Codex 的受管启动或新鲜流量证据无法确认。Guardian 已停止自动生命周期操作、保持现有 Codex，并继续即时和每小时检查适配更新；不要删除 `state.json` 绕过保护。
 
 ## Linux 普通 `codex` 没有使用新代理
 
@@ -117,7 +115,7 @@ v1.5.4 起，自动更新成功会记录 `automatic_update_notification_shown` �
 - `ObservingAfterCodexUpdate`：Guardian 正在等待至少 60 秒、3 次新鲜关键入口验证；不要把一条旧连接当作新版本已稳定。
 - `UpstreamSuspected`：本地代理端口可达，但关键外部验证失败。Guardian 会保留 Codex，不会切换服务商节点；请检查代理软件的上游日志或手动换稳定节点。
 - `CodexCompatibilityReviewRequired`：新版本的启动入口或代理证据无法确认。Guardian 已暂停自动修复并保持 Codex 打开，同时会继续按正式通道检查适配更新。
-- `Compatible` 且没有 `codex_restart` / `proxy_changed`：界面重连更可能来自流式链路或上游节点，不应归因于 Guardian 重启。
+- `Compatible` 且端点/原地转发健康：界面重连更可能来自流式链路或上游节点，不应归因于 Guardian。
 
 若 `StreamingProxyGuaranteed=false` 或 `EffectivenessEvidence=SystemProxyHttpTrafficOnly`，打开 Settings，点击 **优化流式连接（会先征求你的同意）**。按钮只发起受管修复请求；Guardian 必须再次取得前台的“重启Codex”确认后才会关闭 Codex。若已经是 `ManagedTrafficObserved`，且同期没有 `codex_restart` / `proxy_changed`，请排查代理节点的 TLS/WebSocket 重置或上游超时。
 
@@ -127,4 +125,4 @@ v1.5.4 起，自动更新成功会记录 `automatic_update_notification_shown` �
 
 ---
 
-[返回首页](Home) · 本文档已与正式版 **v1.6.1** 同步。
+[返回首页](Home) · 本文档已与正式版 **v1.8.0** 同步。
