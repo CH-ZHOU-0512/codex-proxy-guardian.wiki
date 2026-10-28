@@ -38,6 +38,8 @@ v1.4.4 起，Windows 还要求 `chatgpt.com` 关键入口必须通过；API 与�
 
 ## Guardian 没有重启，为什么 Codex 仍会显示“正在重新连接”？
 
+若每次首次请求都先重连到 `5/5`，可能是 WebSocket 没有按系统代理选路。v1.8.1 会在受支持的 Codex 上为新会话启用 `respect_system_proxy`，保留 Dot 和内置 OpenAI provider。检查 `CodexSystemProxyAdaptationState`：`Enabled` 表示配置开启，`UserDisabled` 表示尊重了手动关闭，`Unsupported` 表示该版本未提供能力。配置开启不等于已证明所有长连接稳定，仍需结合真实请求结果。
+
 “正在重新连接”表示 Codex 的流式连接断开后正在重试。v1.8.0 根本不会关闭或重启 Codex；请看 `proxy_changed_in_place`、`InPlaceProxyRelayActive` 和关键目标验证结果。端点与转发正常时，常见原因是当前代理服务商节点出现 TLS EOF、WebSocket reset、Windows `10054` 或请求超时。
 
 v1.4.5 起，Windows 设置页会直接显示这段边界说明，`Status.ps1` 与 `Doctor.ps1` 也会输出重连含义、应核对的事件和常见上游信号。Guardian 可以判断关键入口是否可用并尝试其他已发现候选，但它不是代理软件，不能在不改变用户网络选择的前提下修复服务商节点自身的丢包。遇到代理软件日志中的上游 `i/o timeout`，请手动换一个稳定节点。
